@@ -19,8 +19,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ paso: string }
   try {
     let r;
     switch (paso) {
+      case "indexar":
+        r = await ejecutar({ system: SISTEMA.indexar(), effort: "low", maxTokens: 8000, content: [
+          ...docBlocks(docs, false), { type: "text", text: "Indexa este bloque del expediente." }] });
+        break;
       case "filtro":
-        if (!docs.length) return NextResponse.json({ error: "Sube el aviso de remate." }, { status: 400 });
+        if (!docs.length) return NextResponse.json({ error: "Sube el aviso o el expediente." }, { status: 400 });
         r = await ejecutar({ system: SISTEMA.filtro(), buscar: 5, content: [
           ...docBlocks(docs), { type: "text", text: `Fecha de hoy: ${hoy}. Organiza este aviso y aplica el filtro rápido.${contexto}` }] });
         break;

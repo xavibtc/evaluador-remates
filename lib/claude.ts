@@ -6,7 +6,8 @@ export const MODEL = "claude-opus-5-5";
 // Precios USD por millón de tokens (Opus 5.5) y por búsqueda web. Revisar si cambian.
 const PRICE = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5, search: 0.01 };
 
-export type Doc = { name: string; mediaType: string; data: string }; // data en base64
+// Documento: una parte ya subida a la Files API (fileId) con una nota de qué páginas mirar.
+export type Doc = { name: string; fileId: string; tipoArchivo?: "pdf" | "imagen" | "texto"; nota?: string };
 export type Uso = { input: number; output: number; cacheRead: number; cacheWrite: number; searches: number; usd: number };
 
 const client = new Anthropic(); // usa ANTHROPIC_API_KEY del entorno
@@ -18,15 +19,9 @@ export function prompt(name: string) {
 export function docBlocks(docs: Doc[], cacheLast = true): Anthropic.ContentBlockParam[] {
   const blocks: Anthropic.ContentBlockParam[] = [];
   docs.forEach((d, i) => {
-    blocks.push({ type: "text", text: `Documento ${i + 1}: ${d.name}` });
-    if (d.mediaType === "application/pdf") {
-      blocks.push({ type: "document", title: d.name, source: { type: "base64", media_type: "application/pdf", data: d.data } });
-    } else if (d.mediaType.startsWith("image/")) {
-      blocks.push({ type: "image", source: { type: "base64", media_type: d.mediaType as "image/png", data: d.data } });
-    } else {
-      blocks.push({ type: "document", title: d.name,
-        source: { type: "text", media_type: "text/plain", data: Buffer.from(d.data, "base64").toString("utf-8") } });
-    }
+    blocks.push({ type: "text", text: `Documento ${i + 1}: ${d.name}${d.nota ? `. ${d.nota}` : ""}` });
+    if (d.tipoArchivo === "imagen") blocks.push({ type: "image", source: { type: "file", file_id: d.fileId } });
+    else blocks.push({ type: "document", title: d.name, source: { type: "file", file_id: d.fileId } });
   });
   if (cacheLast && blocks.length) {
     const last = blocks[blocks.length - 1] as { cache_control?: { type: "ephemeral" } };

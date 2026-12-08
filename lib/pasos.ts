@@ -11,7 +11,23 @@ const REGLAS = `Reglas de esta herramienta:
 
 const NORMAS = () => `\n\n# Biblioteca de normas (texto literal; cita solo desde aquí)\n\n${prompt("cgp-remates")}\n\n${prompt("otras-normas")}\n\n${prompt("circular-subastas-virtuales")}`;
 
+export const TIPOS_PIEZA = ["aviso_remate", "publicacion_periodico", "certificado_tradicion", "avaluo", "auto_fija_fecha_remate",
+  "auto_aprueba_avaluo", "informe_secuestre", "diligencia_secuestro", "demanda", "mandamiento_pago", "auto_seguir_ejecucion",
+  "liquidacion_credito", "citacion_acreedores", "memorial", "poder", "acta_remate", "otro"] as const;
+
 export const SISTEMA = {
+  indexar: () => `Eres el indexador de expedientes judiciales de remates en Colombia. Recibes un bloque de páginas de un expediente.
+Tu único trabajo es decir qué documento hay en cada rango de páginas. No analices riesgos ni opines.
+- Usa la numeración de páginas DEL BLOQUE (la primera página del bloque es 1).
+- Agrupa páginas consecutivas que forman un mismo documento.
+- tipo debe ser uno de: ${TIPOS_PIEZA.join(", ")}.
+- fecha: la fecha del documento (AAAA-MM-DD) si se ve; para un certificado de tradición, su fecha de expedición.
+- datos: lo esencial en una línea (p. ej. matrícula y titular para un certificado; valor para un avalúo; fecha y hora para un auto que fija remate; periódico y fecha para una publicación).
+- Si una página es ilegible, dilo en observaciones.
+Escribe en español. Termina con un único bloque \`\`\`json:
+{"piezas": [{"tipo": str, "desde": int, "hasta": int, "fecha": str|null, "descripcion": str, "datos": str}], "observaciones": [str]}`,
+
+
   filtro: () => `${REGLAS}
 
 Eres el filtro rápido de remates judiciales de Xavier. Zona actual: Valle de Aburrá (Medellín y área metropolitana) y Bogotá.
