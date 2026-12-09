@@ -73,3 +73,9 @@ footer { color: var(--suave); font-size: .8rem; margin: 28px 0; text-align: cent
   header button, .pasos, .acciones, .subir, .botones, details:not([open]), .estado, .err { display: none !important; }
   .tarjeta { break-inside: avoid; border-color: #ccc; }
 }
+
+.marca img { height: 56px; width: auto; display: block; }
+.marca .sub { margin-top: 4px; }
+.logo-login { width: 100%; max-width: 320px; height: auto; display: block; margin-bottom: 6px; }
+@media (max-width: 640px) { .marca img { height: 40px; } }
+@media print { .marca img { filter: brightness(.8); } }

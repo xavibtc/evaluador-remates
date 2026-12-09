@@ -150,7 +150,7 @@ export default function Evaluador() {
   return (
     <main>
       <header>
-        <div><h1>Evaluador de remates</h1><p className="sub">Valle de Aburrá y Bogotá · Claude Opus 5.5</p></div>
+        <div className="marca"><img src="/logo-rx-remates.png" alt="RX Remates" /><p className="sub">Evaluador de remates · Valle de Aburrá y Bogotá</p></div>
         <div className="costo"><span>Costo de este caso</span><b>USD {costo.toFixed(2)}</b></div>
         <button className="sec" onClick={async () => { await fetch("/api/login", { method: "DELETE" }); location.reload(); }}>Salir</button>
       </header>
