@@ -191,7 +191,7 @@ export default function Evaluador() {
             <input inputMode="numeric" value={a.remodelacion ?? ""} placeholder="—" onChange={e => setA({ ...a, remodelacion: num(e.target.value) })} /></Campo>
           <Campo label="Tu oferta (COP)" ayuda="Opcional: la evalúa junto a la mínima, la del mentor y la máxima por margen.">
             <input inputMode="numeric" value={a.oferta ?? ""} placeholder="—" onChange={e => setA({ ...a, oferta: num(e.target.value) })} /></Campo>
-          <Campo importante label="Administración mensual (COP)" ayuda="Vacío = la del estudio de mercado, o $0 si no aparece (optimista).">
+          <Campo label="Administración mensual (COP)" ayuda="Vacío = la del estudio de mercado, o $0 si no aparece (optimista).">
             <input inputMode="numeric" value={a.admin_mensual ?? ""} placeholder="—" onChange={e => setA({ ...a, admin_mensual: num(e.target.value) })} /></Campo>
           <Campo label="Predial anual (COP)" ayuda="Vacío = 0.5% del avalúo al año (estimado).">
             <input inputMode="numeric" value={a.predial_anual ?? ""} placeholder="—" onChange={e => setA({ ...a, predial_anual: num(e.target.value) })} /></Campo>
