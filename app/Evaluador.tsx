@@ -195,7 +195,7 @@ export default function Evaluador() {
             <input inputMode="numeric" value={a.admin_mensual ?? ""} placeholder="—" onChange={e => setA({ ...a, admin_mensual: num(e.target.value) })} /></Campo>
           <Campo label="Predial anual (COP)" ayuda="Vacío = 0.5% del avalúo al año (estimado).">
             <input inputMode="numeric" value={a.predial_anual ?? ""} placeholder="—" onChange={e => setA({ ...a, predial_anual: num(e.target.value) })} /></Campo>
-          <Campo importante label="Quién remata" ayuda="Nombre del postor para el análisis del certificado. Vacío = un particular.">
+          <Campo label="Quién remata" ayuda="Nombre del postor para el análisis del certificado. Vacío = un particular.">
             <input value={a.postor} onChange={e => setA({ ...a, postor: e.target.value })} /></Campo>
           <Campo label="Ganancia mínima (ROI neto %)" ayuda="Por debajo de esto no se recomienda ofertar. Vacío = 15%.">
             <input inputMode="decimal" value={Math.round(a.margen_minimo * 1000) / 10} onChange={e => setA({ ...a, margen_minimo: (num(e.target.value) ?? 15) / 100 })} /></Campo>
