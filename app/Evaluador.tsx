@@ -19,8 +19,8 @@ async function enParalelo<T, R>(xs: T[], n: number, fn: (x: T) => Promise<R>): P
 const AJ: Ajustes = { presupuesto_usd: 70000, trm: null, postor: "Xavier Useche", oferta: null, admin_mensual: null,
   predial_anual: null, remodelacion: null, margen_minimo: 0.15, ocupacion: "", estado: "" };
 
-function Campo(p: { label: string; ayuda: string; children: React.ReactNode }) {
-  return <label className="campo"><span>{p.label}</span>{p.children}<small>{p.ayuda}</small></label>;
+function Campo(p: { label: string; ayuda: string; importante?: boolean; children: React.ReactNode }) {
+  return <label className={p.importante ? "campo importante" : "campo"}><span>{p.label}{p.importante && <em> · llénalo</em>}</span>{p.children}<small>{p.ayuda}</small></label>;
 }
 
 export default function Evaluador() {
@@ -187,16 +187,16 @@ export default function Evaluador() {
           <Campo label="TRM (pesos por dólar)" ayuda={trmInfo || "Se trae sola de la Superfinanciera; puedes cambiarla. Vacía = no se revisa el presupuesto."}>
             <div className="fila"><input inputMode="decimal" value={a.trm ?? ""} placeholder="p. ej. 3900" onChange={e => setA({ ...a, trm: num(e.target.value) })} />
               <button className="sec" type="button" onClick={traerTrm}>Actualizar</button></div></Campo>
-          <Campo label="Quién remata" ayuda="Nombre del postor para el análisis del certificado. Vacío = un particular.">
-            <input value={a.postor} onChange={e => setA({ ...a, postor: e.target.value })} /></Campo>
+          <Campo importante label="Remodelación y deudas previas (COP)" ayuda="Arreglos y deudas de administración que te toquen. Vacío = $0 (optimista).">
+            <input inputMode="numeric" value={a.remodelacion ?? ""} placeholder="—" onChange={e => setA({ ...a, remodelacion: num(e.target.value) })} /></Campo>
           <Campo label="Tu oferta (COP)" ayuda="Opcional: la evalúa junto a la mínima, la del mentor y la máxima por margen.">
             <input inputMode="numeric" value={a.oferta ?? ""} placeholder="—" onChange={e => setA({ ...a, oferta: num(e.target.value) })} /></Campo>
           <Campo label="Administración mensual (COP)" ayuda="Vacío = la del estudio de mercado, o $0 si no aparece (optimista).">
             <input inputMode="numeric" value={a.admin_mensual ?? ""} placeholder="—" onChange={e => setA({ ...a, admin_mensual: num(e.target.value) })} /></Campo>
           <Campo label="Predial anual (COP)" ayuda="Vacío = 0.5% del avalúo al año (estimado).">
             <input inputMode="numeric" value={a.predial_anual ?? ""} placeholder="—" onChange={e => setA({ ...a, predial_anual: num(e.target.value) })} /></Campo>
-          <Campo label="Remodelación y deudas previas (COP)" ayuda="Arreglos y deudas de administración que te toquen. Vacío = $0 (optimista).">
-            <input inputMode="numeric" value={a.remodelacion ?? ""} placeholder="—" onChange={e => setA({ ...a, remodelacion: num(e.target.value) })} /></Campo>
+          <Campo importante label="Quién remata" ayuda="Nombre del postor para el análisis del certificado. Vacío = un particular.">
+            <input value={a.postor} onChange={e => setA({ ...a, postor: e.target.value })} /></Campo>
           <Campo label="Ganancia mínima (ROI neto %)" ayuda="Por debajo de esto no se recomienda ofertar. Vacío = 15%.">
             <input inputMode="decimal" value={Math.round(a.margen_minimo * 1000) / 10} onChange={e => setA({ ...a, margen_minimo: (num(e.target.value) ?? 15) / 100 })} /></Campo>
           <Campo label="Ocupación" ayuda="Cambia los meses hasta vender. Vacío = lo que diga el expediente, o habitado (lo más conservador).">
