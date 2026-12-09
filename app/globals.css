@@ -80,6 +80,6 @@ footer { color: var(--suave); font-size: .8rem; margin: 28px 0; text-align: cent
 @media (max-width: 640px) { .marca img { height: 40px; } }
 @media print { .marca img { filter: brightness(.8); } }
 
-.campo.importante > span { color: #39ff88; }
+.campo.importante > span { color: #7fcf9f; }
 .campo.importante em { font-style: normal; font-weight: 500; font-size: .75rem; }
-.campo.importante input, .campo.importante select { border: 2px solid #39ff88; box-shadow: 0 0 10px rgba(57, 255, 136, .35); }
+.campo.importante input, .campo.importante select { border: 1px solid #4f9a6e; box-shadow: 0 0 0 1px rgba(79, 154, 110, .25); }
