@@ -24,14 +24,33 @@ export type Merc = { valor_mercado?: { min: number; prom: number; max: number };
 export type VerifItem = { id: string; dato: string; valor_analisis: string; estado: "CONFIRMADO" | "DIFERENTE" | "NO_ENCONTRADO";
   valor_correcto: string | null; evidencia: string };
 
-export type Ajustes = { presupuesto_usd: number; trm: number | null; postor: string; oferta: number | null;
+export type Ajustes = { presupuesto_usd: number | null; trm: number | null; postor: string; oferta: number | null;
   admin_mensual: number | null; predial_anual: number | null; remodelacion: number | null; margen_minimo: number;
   ocupacion: Ocupacion | ""; estado: Estado | "" };
 
 export const cop = (n: number | null | undefined) => n == null ? "—" : "$" + Math.round(n).toLocaleString("es-CO");
 export const pct = (n: number | null | undefined) => n == null ? "—" : (n * 100).toFixed(1) + "%";
 
-export function presupuestoCop(a: Ajustes) { return a.trm ? a.presupuesto_usd * a.trm : null; }
+export const PRESUPUESTO_USD_DEFECTO = 70000;
+export const PREDIAL_PCT_DEFECTO = 0.005; // 0.5% del avalúo al año [SUPUESTO]
+export function presupuestoCop(a: Ajustes) { return a.trm ? (a.presupuesto_usd ?? PRESUPUESTO_USD_DEFECTO) * a.trm : null; }
+
+// Qué se asume cuando un campo queda vacío (se muestra en la pantalla y en el informe).
+export function supuestosDeEntrada(a: Ajustes, m: Merc | null, c: Cert | null): string[] {
+  const s: string[] = [];
+  if (a.presupuesto_usd == null) s.push(`Presupuesto vacío: se usa USD ${PRESUPUESTO_USD_DEFECTO.toLocaleString("es-CO")}.`);
+  if (!a.trm) s.push("TRM vacía: no se puede comparar con el presupuesto (depósito y caja de 5 días quedan sin revisar).");
+  if (!a.postor?.trim()) s.push("Quién remata vacío: el certificado se analiza para un tercero particular.");
+  if (a.oferta == null) s.push("Sin oferta propia: se evalúan la mínima legal, la sugerida del mentor y la máxima por margen.");
+  if (a.admin_mensual == null) s.push(m?.admin_mensual ? `Administración vacía: se usa la del estudio de mercado (${cop(m.admin_mensual)}/mes) [SUPUESTO].`
+    : "Administración vacía y no encontrada: se usa $0/mes, lo que SUBESTIMA el costo de tenencia [SUPUESTO].");
+  if (a.predial_anual == null) s.push(`Predial vacío: se estima ${(PREDIAL_PCT_DEFECTO * 100).toFixed(1)}% del avalúo al año [SUPUESTO].`);
+  if (a.remodelacion == null) s.push("Remodelación y deudas previas vacías: se usa $0. Si el inmueble está en mal estado o tiene deudas de administración, el resultado es optimista.");
+  if (!a.ocupacion) s.push(c?.ocupacion_probable ? `Ocupación: se usa la que sugiere el expediente (${c.ocupacion_probable.replace("_", " ")}) [SUPUESTO].`
+    : "Ocupación desconocida: se asume habitado por el demandado (lo más lento y conservador) [SUPUESTO].");
+  if (!a.estado) s.push(m?.estado_probable ? `Estado: se usa el del estudio de mercado (${m.estado_probable}) [SUPUESTO].` : "Estado desconocido: se asume regular [SUPUESTO].");
+  return s;
+}
 
 // ---------- filtro rápido en código
 export function filtroRapido(f: Filtro | null, a: Ajustes, hoy = new Date()) {
@@ -105,7 +124,9 @@ export function armarCaso(f: Filtro | null, certs: (Cert | null)[], m: Merc | nu
     matriz: { ocupacion: (a.ocupacion || c?.ocupacion_probable || "habitado_demandado") as Ocupacion,
       estado: (a.estado || m.estado_probable || "regular") as Estado, mercado: m.liquidez ?? "medio" },
     parametros: { presupuesto_cop: presupuestoCop(a), margen_minimo: a.margen_minimo,
-      admin_mensual: a.admin_mensual ?? m.admin_mensual ?? 0, predial_anual: a.predial_anual ?? 0, remodelacion: a.remodelacion ?? 0 },
+      admin_mensual: a.admin_mensual ?? m.admin_mensual ?? 0,
+      predial_anual: a.predial_anual ?? Math.round(inm.reduce((s, i) => s + i.avaluo, 0) * PREDIAL_PCT_DEFECTO),
+      remodelacion: a.remodelacion ?? 0 },
     riesgo_registral: vals.length ? Math.max(...vals.map(x => x.riesgo_registral ?? 0)) : null,
     riesgo_operacion: vals.length ? Math.max(...vals.map(x => x.riesgo_operacion ?? 0)) : null,
     banderas: [...banderas], oferta: a.oferta,
@@ -168,10 +189,11 @@ export function informe(args: { f: PasoResultado<Filtro> | null; cA: PasoResulta
     L.push(`\n## Competencia (orientativo)\nEscenario según la experiencia del mentor, no predice cuántos llegarán: ${c.n_posturas} posturas, techo estimado ${cop(c.techo)}. ${c.nota}`);
     const omax = res.ofertas.maxima_por_margen?.oferta;
     if (omax && c.techo > omax) L.push(`El techo estimado supera tu oferta máxima por margen: probablemente se pierde la subasta sin salirse del margen, y eso es preferible a pagar de más.`);
-    L.push(`\n## Supuestos\n- Ocupación: ${res.matriz.ocupacion}${a.ocupacion ? "" : " [SUPUESTO del certificado o por defecto]"}; estado: ${res.matriz.estado}${a.estado ? "" : " [SUPUESTO]"}; mercado: ${res.matriz.mercado}.`);
+    L.push(`\n## Supuestos\n- Ocupación: ${res.matriz.ocupacion}; estado: ${res.matriz.estado}; mercado: ${res.matriz.mercado}.`);
+    supuestosDeEntrada(a, m?.json ?? null, peorCert([cA?.json ?? null, cB?.json ?? null])).forEach(x => L.push(`- ${x}`));
     Object.values(SUPUESTOS).forEach(s => L.push(`- ${s}`));
     L.push(`- Registro y notaría 3% (incluye protocolización, art. 455 num. 3; colchón sobre ~1.5–2% de registro).`);
-    if (a.trm) L.push(`- Presupuesto: USD ${a.presupuesto_usd.toLocaleString("es-CO")} × TRM ${a.trm} = ${cop(presupuestoCop(a))}.`);
+    if (a.trm) L.push(`- Presupuesto: USD ${(a.presupuesto_usd ?? PRESUPUESTO_USD_DEFECTO).toLocaleString("es-CO")} × TRM ${a.trm} = ${cop(presupuestoCop(a))}.`);
   } else {
     L.push(`\n_No se pudo calcular: faltan avalúos o el valor de mercado._`);
   }

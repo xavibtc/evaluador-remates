@@ -8,7 +8,7 @@ export default function Login() {
     if (r.ok) location.reload(); else setErr((await r.json()).error ?? "Error");
   }
   return (
-    <main className="login"><h1>Evaluador de remates</h1>
+    <main className="login"><h1>Evaluador de remates</h1><p className="sub">Acceso privado</p>
       <form onSubmit={entrar}>
         <input type="password" placeholder="Contraseña" value={pw} onChange={e => setPw(e.target.value)} autoFocus />
         <button>Entrar</button>{err && <p className="err">{err}</p>}
